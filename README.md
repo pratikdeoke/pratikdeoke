@@ -44,10 +44,6 @@ I'm a final-year Computer Science Engineering student with hands-on experience b
 
 ## 🌍 Open Source Contributions
 
-<table>
-<tr>
-<td width="100%" valign="top">
-
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,20,24&height=90&section=header&text=Compiler%20Explorer&fontSize=34&fontColor=ffffff&animation=twinkling&fontAlignY=50" alt="Compiler Explorer" width="100%" />
@@ -100,19 +96,6 @@ flowchart LR
   <a href="https://github.com/compiler-explorer/compiler-explorer/pull/9137"><b>View the Pull Request →</b></a>
 </div>
 
-</td>
-</tr>
-</table>
-
-<br/>
-
-
-
-### 🛡️ Envoy — Thrift Compact Protocol Overflow Fix
-
-<table>
-<tr>
-<td width="100%" valign="top">
 
 <div align="center">
 
@@ -170,73 +153,6 @@ flowchart LR
 <div align="right">
   <a href="https://github.com/envoyproxy/envoy/pull/47764/changes"><b>View the Implementation & Diff →</b></a>
 </div>
-
-</td>
-</tr>
-</table>
-
----
-
-### Engineering Breakdown
-
-| Dimension | Details |
-|:--|:--|
-| **Component** | Thrift Compact Protocol |
-| **Affected paths** | `readMessageBegin()` · `readString()` |
-| **Root cause** | Signed integer addition before conversion to `uint64_t` |
-| **Resolution** | Widened operands individually before arithmetic |
-| **Language** | C++ |
-| **Regression coverage** | `INT32_MAX` boundary-condition tests |
-
-### The Technical Challenge
-
-The original buffer-availability checks performed signed integer addition before casting the final result to `uint64_t`.
-
-When decoded varint lengths approached `INT32_MAX`, intermediate arithmetic could overflow, invoking undefined behavior in C++.
-
-### The Engineering Fix
-
-Changed the arithmetic to perform operations in the unsigned 64-bit domain from the beginning.
-
-```cpp
-// Before: signed addition occurs before widening
-static_cast<uint64_t>(a + b);
-
-// After: widen operands before addition
-static_cast<uint64_t>(a) +
-    static_cast<uint64_t>(b);
-```
-
-Applied the correction to both parsing paths:
-
-- `readMessageBegin()` — widened `id_size`, `name_len_size`, and `name_len`.
-- `readString()` — widened `str_len` and `len_size`.
-
-### Regression Testing & Verification
-
-Added targeted regression tests using `INT32_MAX` encoded as a five-byte varint.
-
-| Test scenario | Expected behavior |
-|:--|:--|
-| Large message-name length | Return `false` for insufficient buffer |
-| Large string length | Return `false` for insufficient buffer |
-| Signed overflow detection | Previously reproducible under UBSan |
-
-<p>
-  <img src="https://img.shields.io/badge/Regression_Tests-Added-238636?style=flat-square" />
-  <img src="https://img.shields.io/badge/UBSan-Overflow_Reproduction-7C3AED?style=flat-square" />
-  <img src="https://img.shields.io/badge/CI-18_Checks_Passed-238636?style=flat-square" />
-</p>
-
----
-
-<p align="right">
-  <b>
-    <a href="https://github.com/envoyproxy/envoy/pull/47764">PULL REQUEST ↗</a>
-    &nbsp; · &nbsp;
-    <a href="https://github.com/envoyproxy/envoy/pull/47764/changes">SOURCE DIFF ↗</a>
-  </b>
-</p>
 
 ---
 
