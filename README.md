@@ -92,10 +92,11 @@ flowchart LR
   <img src="https://img.shields.io/badge/Manually_Verified-GCC_Tree%2FRTL_Viewer-8B5CF6?style=flat-square" alt="Manually verified" />
 </p>
 
-<div align="right">
+<!-- <div align="right">
   <a href="https://github.com/compiler-explorer/compiler-explorer/pull/9137"><b>View the Pull Request →</b></a>
-</div>
+</div> -->
 
+<br>
 
 <div align="center">
 
@@ -150,9 +151,9 @@ flowchart LR
   <img src="https://img.shields.io/badge/Merged-December_3%2C_2026-10B981?style=flat-square&logo=github" alt="Merged December 3 2026" />
 </p>
 
-<div align="right">
+<!-- <div align="right">
   <a href="https://github.com/envoyproxy/envoy/pull/47764/changes"><b>View the Implementation & Diff →</b></a>
-</div>
+</div> -->
 
 ---
 
