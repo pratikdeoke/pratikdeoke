@@ -96,65 +96,83 @@ flowchart LR
   <a href="https://github.com/compiler-explorer/compiler-explorer/pull/9137"><b>View the Pull Request →</b></a>
 </div>
 
-
-### 🛡️ Envoy — Thrift Compact Protocol Overflow Fix
-
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=12,20,24&height=90&section=header&text=Envoy%20Proxy&fontSize=34&fontColor=ffffff&animation=twinkling&fontAlignY=50" alt="Envoy" width="100%" />
-
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=3000&pause=1200&color=3B82F6&center=true&vCenter=true&width=700&lines=thrift%3A+fix+signed+integer+overflow;uint64_t-safe+Compact+Protocol+length+checks;INT32_MAX+edge-case+regression+coverage" alt="Typing animation" />
+## Envoy Proxy — C++ Systems Engineering
 
 <p>
   <a href="https://github.com/envoyproxy/envoy/pull/47764">
-    <img src="https://img.shields.io/badge/Pull_Request-%2347764-3B82F6?style=for-the-badge&logo=github&logoColor=white" alt="Pull Request 47764" />
+    <img src="https://img.shields.io/badge/PR_%2347764-Merged-238636?style=for-the-badge&logo=github&logoColor=white" />
   </a>
-  <img src="https://img.shields.io/badge/Status-Merged_into_main-10B981?style=for-the-badge&logo=github&logoColor=white" alt="Merged into main" />
-  <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" alt="C++" />
-  <img src="https://img.shields.io/badge/Thrift-Protocol_Fix-8B5CF6?style=for-the-badge" alt="Thrift Protocol" />
+  <img src="https://img.shields.io/badge/C%2B%2B-Systems_Programming-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" />
+  <img src="https://img.shields.io/badge/Thrift-Compact_Protocol-7C3AED?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/18-CI_Checks_Passed-238636?style=for-the-badge&logo=githubactions&logoColor=white" />
 </p>
 
-</div>
+**A correctness fix in Envoy's Thrift Compact Protocol implementation, addressing signed integer overflow in buffer-length validation.**
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🐞 The Problem</h3>
-      <p>
-        Thrift Compact Protocol performed buffer-length calculations using signed <code>int32_t</code> arithmetic before casting the result to <code>uint64_t</code>. Decoded lengths near <code>INT32_MAX</code> could trigger signed integer overflow, resulting in undefined behavior during buffer-availability checks.
-      </p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>💡 The Solution</h3>
-      <p>
-        Fixed both <code>readMessageBegin()</code> and <code>readString()</code> by widening individual operands to <b><code>uint64_t</code> before addition</b>, ensuring length calculations execute in the unsigned 64-bit domain.
-      </p>
-    </td>
-  </tr>
-</table>
+Merged into [`envoyproxy/envoy:main`](https://github.com/envoyproxy/envoy/commit/a4dea23) · December 3, 2026
 
-### 🔧 Implementation & Regression Coverage
+---
 
-```mermaid
-flowchart LR
-    A[Decoded Varint Length] --> B[Promote Operands to uint64_t]
-    B --> C[Unsigned 64-bit Addition]
-    C --> D[Buffer Availability Check]
-    D --> E[Reject Incomplete Input]
+### Engineering Breakdown
+
+| Dimension | Details |
+|:--|:--|
+| **Component** | Thrift Compact Protocol |
+| **Affected paths** | `readMessageBegin()` · `readString()` |
+| **Root cause** | Signed integer addition before conversion to `uint64_t` |
+| **Resolution** | Widened operands individually before arithmetic |
+| **Language** | C++ |
+| **Regression coverage** | `INT32_MAX` boundary-condition tests |
+
+### The Technical Challenge
+
+The original buffer-availability checks performed signed integer addition before casting the final result to `uint64_t`.
+
+When decoded varint lengths approached `INT32_MAX`, intermediate arithmetic could overflow, invoking undefined behavior in C++.
+
+### The Engineering Fix
+
+Changed the arithmetic to perform operations in the unsigned 64-bit domain from the beginning.
+
+```cpp
+// Before: signed addition occurs before widening
+static_cast<uint64_t>(a + b);
+
+// After: widen operands before addition
+static_cast<uint64_t>(a) +
+    static_cast<uint64_t>(b);
 ```
 
-### ✅ Quality Checks
+Applied the correction to both parsing paths:
+
+- `readMessageBegin()` — widened `id_size`, `name_len_size`, and `name_len`.
+- `readString()` — widened `str_len` and `len_size`.
+
+### Regression Testing & Verification
+
+Added targeted regression tests using `INT32_MAX` encoded as a five-byte varint.
+
+| Test scenario | Expected behavior |
+|:--|:--|
+| Large message-name length | Return `false` for insufficient buffer |
+| Large string length | Return `false` for insufficient buffer |
+| Signed overflow detection | Previously reproducible under UBSan |
 
 <p>
-  <img src="https://img.shields.io/badge/Regression_Cases-Added-10B981?style=flat-square&logo=checkmarx&logoColor=white" alt="Regression cases added" />
-  <img src="https://img.shields.io/badge/INT32_MAX-Edge_Cases_Covered-3B82F6?style=flat-square" alt="INT32_MAX edge cases covered" />
-  <img src="https://img.shields.io/badge/Parser_State-Preservation_Verified-8B5CF6?style=flat-square" alt="Parser state preservation verified" />
-  <img src="https://img.shields.io/badge/Merged-December_3%2C_2026-10B981?style=flat-square&logo=github" alt="Merged December 3 2026" />
+  <img src="https://img.shields.io/badge/Regression_Tests-Added-238636?style=flat-square" />
+  <img src="https://img.shields.io/badge/UBSan-Overflow_Reproduction-7C3AED?style=flat-square" />
+  <img src="https://img.shields.io/badge/CI-18_Checks_Passed-238636?style=flat-square" />
 </p>
 
-<div align="right">
-  <a href="https://github.com/envoyproxy/envoy/pull/47764/changes"><b>View the Implementation & Diff →</b></a>
-</div>
+---
+
+<p align="right">
+  <b>
+    <a href="https://github.com/envoyproxy/envoy/pull/47764">PULL REQUEST ↗</a>
+    &nbsp; · &nbsp;
+    <a href="https://github.com/envoyproxy/envoy/pull/47764/changes">SOURCE DIFF ↗</a>
+  </b>
+</p>
 
 ---
 
