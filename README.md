@@ -214,7 +214,7 @@ flowchart LR
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=100&section=header&animation=fadeIn" alt="" width="100%" />
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=16&duration=2500&pause=1000&color=3B82F6&center=true&vCenter=true&width=500&lines=Every+commit+counts;Consistency+over+intensity;Building+in+public" alt="Typing animation" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=2500&pause=1000&color=3B82F6&center=true&vCenter=true&width=650&lines=Every+commit+counts;Consistency+over+intensity;Building+in+public" alt="Typing animation" />
 
 <br />
 
